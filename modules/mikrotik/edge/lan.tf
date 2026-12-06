@@ -22,25 +22,17 @@ resource "routeros_interface_list_member" "lan_bridge" {
   list      = routeros_interface_list.lan.name
 }
 
-# LACP bond towards SW-01 (OpenWRT). The switch side must run 802.3ad as well.
-resource "routeros_interface_bonding" "sw01" {
-  name                 = local.sw01_bond_name
-  slaves               = [routeros_interface_ethernet.ether3.name, routeros_interface_ethernet.ether4.name]
-  mode                 = "802.3ad"
-  lacp_rate            = "30secs"
-  transmit_hash_policy = "layer-2-and-3"
-  comment              = "LACP to SW-01"
-}
-
+# SW-01 is reached over a single 1G link (ether3). An LACP bond was tried and
+# dropped: OpenWrt 24.10's RTL838x driver never transmits CPU frames (LACPDUs)
+# out of the higher-numbered LAG member, so 802.3ad cannot form and the second
+# cable loops. Revisit once https://github.com/openwrt/openwrt/pull/26728 ships.
+# Never connect a second cable between the router and SW-01.
 locals {
-  # Static so it can key the bridge port for_each below.
-  sw01_bond_name = "bond-sw01"
-
-  # ether2 is WAN, ether3/ether4 are bond-sw01 slaves.
+  # ether2 is WAN; every other port is a LAN bridge port.
   lan_interfaces = concat(
     ["ether1"],
-    [for x in range(5, 9) : format("ether%s", x)],
-    ["sfp-sfpplus1", local.sw01_bond_name]
+    [for x in range(3, 9) : format("ether%s", x)],
+    ["sfp-sfpplus1"]
   )
 }
 
@@ -50,9 +42,6 @@ resource "routeros_interface_bridge_port" "lan_interfaces" {
   bridge    = routeros_interface_bridge.lan.name
   interface = each.value
   comment   = "Interface ${each.value} belongs to the LAN bridge"
-
-  # The bond must exist before it can be added as a bridge port.
-  depends_on = [routeros_interface_bonding.sw01]
 }
 
 # INFO: for comparison, you can do the explicit format, but for the bridge assignment it doesn't make much sense

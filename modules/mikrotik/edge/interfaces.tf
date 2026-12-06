@@ -11,16 +11,16 @@ resource "routeros_interface_ethernet" "ether2" {
 resource "routeros_interface_ethernet" "ether3" {
   factory_name = "ether3"
   name         = "ether3"
-  comment      = "To SW-01 (bond-sw01)"
+  comment      = "To SW-01 (lan24)"
 }
 resource "routeros_interface_ethernet" "ether4" {
   factory_name = "ether4"
   name         = "ether4"
-  comment      = "To SW-01 (bond-sw01)"
 }
 resource "routeros_interface_ethernet" "ether5" {
   factory_name = "ether5"
   name         = "ether5"
+  comment      = "To Home Assistant (Technitium)"
 }
 resource "routeros_interface_ethernet" "ether6" {
   factory_name = "ether6"

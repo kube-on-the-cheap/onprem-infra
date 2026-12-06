@@ -22,7 +22,6 @@ No modules.
 | Name | Type |
 |------|------|
 | [routeros_disk_settings.disk](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/disk_settings) | resource |
-| [routeros_interface_bonding.sw01](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/interface_bonding) | resource |
 | [routeros_interface_bridge.lan](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/interface_bridge) | resource |
 | [routeros_interface_bridge_port.lan_interfaces](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/interface_bridge_port) | resource |
 | [routeros_interface_ethernet.ether1](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/interface_ethernet) | resource |
