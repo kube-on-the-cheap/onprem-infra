@@ -97,7 +97,7 @@ No modules.
 | [routeros_system_user.homeassistant](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_user) | resource |
 | [routeros_system_user.tfadmin](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_user) | resource |
 | [routeros_system_user_group.homeassistant](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_user_group) | resource |
-| [routeros_system_user_sshkeys.admin_key](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_user_sshkeys) | resource |
+| [routeros_system_user_sshkeys.admin_keys](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_user_sshkeys) | resource |
 | [routeros_tool_mac_server.mac_server](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/tool_mac_server) | resource |
 | [routeros_tool_mac_server_winbox.mac_winbox](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/tool_mac_server_winbox) | resource |
 
@@ -105,7 +105,7 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_admin_ssh_public_key"></a> [admin\_ssh\_public\_key](#input\_admin\_ssh\_public\_key) | SSH public key for admin user authentication.<br/>Must be in OpenSSH public key format starting with 'ssh-rsa' or 'ssh-ed25519'.<br/>Example: 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC6... user@host'<br/><br/>Note: RouterOS 7.7+ required for ed25519 keys. RSA keys are most compatible.<br/>Generate with: ssh-keygen -t rsa -b 4096 | `string` | n/a | yes |
+| <a name="input_admin_ssh_public_keys"></a> [admin\_ssh\_public\_keys](#input\_admin\_ssh\_public\_keys) | SSH public keys for admin user authentication, keyed by a short name (e.g. the host).<br/>Each must be in OpenSSH public key format starting with 'ssh-rsa' or 'ssh-ed25519'.<br/>Example: { laptop = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC6... user@host" }<br/><br/>Note: RouterOS 7.7+ required for ed25519 keys. RSA keys are most compatible.<br/>Generate with: ssh-keygen -t rsa -b 4096 | `map(string)` | n/a | yes |
 | <a name="input_home_assistant_credentials"></a> [home\_assistant\_credentials](#input\_home\_assistant\_credentials) | Credentials for the Home Assistant API user. | <pre>object({<br/>    username = string<br/>    password = string<br/>  })</pre> | n/a | yes |
 
 ## Outputs

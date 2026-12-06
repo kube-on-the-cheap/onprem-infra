@@ -1,8 +1,8 @@
-resource "routeros_ip_dhcp_server_lease" "dietpi" {
+resource "routeros_ip_dhcp_server_lease" "hass" {
   address     = "192.168.20.200"
-  mac_address = "B8:27:EB:EB:45:C2"
+  mac_address = "2C:CF:67:F2:75:1B"
   server      = routeros_ip_dhcp_server.dhcp_server.name
-  comment     = "DietPi"
+  comment     = "Home Assistant Pi5 (Technitium DNS recursor)"
 }
 
 resource "routeros_ip_dhcp_server_lease" "nasser" {
@@ -14,7 +14,7 @@ resource "routeros_ip_dhcp_server_lease" "nasser" {
 
 resource "routeros_ip_dhcp_server_lease" "nas" {
   address     = "192.168.20.15"
-  mac_address = "00:11:32:46:96:EB"
+  mac_address = "6C:1F:F7:A9:00:0C"
   server      = routeros_ip_dhcp_server.dhcp_server.name
   comment     = "NAS"
 }

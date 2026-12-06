@@ -1,20 +1,22 @@
 resource "routeros_interface_ethernet" "ether1" {
   factory_name = "ether1"
   name         = "ether1"
-  comment      = "To Eolo"
+  comment      = "To NAS (2.5G)"
 }
 resource "routeros_interface_ethernet" "ether2" {
   factory_name = "ether2"
   name         = "ether2"
+  comment      = "To Eolo"
 }
 resource "routeros_interface_ethernet" "ether3" {
   factory_name = "ether3"
   name         = "ether3"
+  comment      = "To SW-01 (bond-sw01)"
 }
 resource "routeros_interface_ethernet" "ether4" {
   factory_name = "ether4"
   name         = "ether4"
-  comment      = "To SW-01"
+  comment      = "To SW-01 (bond-sw01)"
 }
 resource "routeros_interface_ethernet" "ether5" {
   factory_name = "ether5"

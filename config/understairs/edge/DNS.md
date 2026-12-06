@@ -1,24 +1,25 @@
 # DNS Resolution Control
 
-All LAN clients receive `192.168.20.1` (MikroTik edge router) as their DNS server
-via DHCP. The router acts as a caching forwarder to upstream resolvers (Cloudflare,
-Google). Resolution is enforced at multiple layers to prevent bypass.
+All LAN clients receive `192.168.20.200` (Technitium) as their DNS server via DHCP.
+The edge router does not serve DNS (`allow_remote_requests = false`), ignores the
+ISP's resolvers (`use_peer_dns = false`), and sends its own lookups to Technitium.
+Technitium is the only host allowed to reach upstream resolvers.
 
 ## Resolution chain
 
 ```
-LAN clients --> MikroTik (port 53, caching forwarder) --> Upstream resolvers (1.1.1.1, 8.8.8.8)
+LAN clients, router --> Technitium (192.168.20.200) --> upstream
 ```
 
 ## Enforcement layers
 
 ### 1. Forced DNS (MikroTik firewall)
 
-All outbound DNS traffic (UDP/TCP port 53) from LAN clients is dropped at the edge.
-Since the router itself originates DNS queries (output chain, not forward chain),
-no explicit exception is needed. This prevents clients from using alternative resolvers.
+All outbound DNS traffic (UDP/TCP port 53) from the LAN is dropped at the edge,
+except from Technitium (`192.168.20.200`), which is accepted ahead of every DNS
+drop rule. This prevents clients from using alternative resolvers.
 
-- Source: `modules/edge/firewall.forward.tf`
+- Source: `modules/mikrotik/edge/firewall.forward.tf`
 
 ### 2. Encrypted DNS blocking (MikroTik firewall)
 
@@ -28,11 +29,9 @@ Alternative DNS protocols are blocked outbound via firewall rules:
 - **DoT (DNS-over-TLS)**: TCP port 853 dropped
 - **DoQ (DNS-over-QUIC)**: UDP port 853 dropped
 
-- Source: `modules/edge/firewall.forward.tf`
+- Source: `modules/mikrotik/edge/firewall.forward.tf`
 
 ### 3. DoH provider blacklist
 
-Previously handled by Pi-hole adlists. With MikroTik as the resolver, DoH provider
-domains are blocked only at the SNI level (layer 2 above). Consider adding MikroTik
-static DNS entries for known DoH domains pointing to `0.0.0.0` if DNS-level blocking
-is desired.
+Not implemented at the DNS layer. Known DoH provider domains can be blocked in
+Technitium (blocklist) to complement the SNI-based filtering above.

@@ -22,10 +22,25 @@ resource "routeros_interface_list_member" "lan_bridge" {
   list      = routeros_interface_list.lan.name
 }
 
+# LACP bond towards SW-01 (OpenWRT). The switch side must run 802.3ad as well.
+resource "routeros_interface_bonding" "sw01" {
+  name                 = local.sw01_bond_name
+  slaves               = [routeros_interface_ethernet.ether3.name, routeros_interface_ethernet.ether4.name]
+  mode                 = "802.3ad"
+  lacp_rate            = "30secs"
+  transmit_hash_policy = "layer-2-and-3"
+  comment              = "LACP to SW-01"
+}
+
 locals {
+  # Static so it can key the bridge port for_each below.
+  sw01_bond_name = "bond-sw01"
+
+  # ether2 is WAN, ether3/ether4 are bond-sw01 slaves.
   lan_interfaces = concat(
-    [for x in range(2, 9) : format("ether%s", x)],
-    ["sfp-sfpplus1"]
+    ["ether1"],
+    [for x in range(5, 9) : format("ether%s", x)],
+    ["sfp-sfpplus1", local.sw01_bond_name]
   )
 }
 
@@ -35,6 +50,9 @@ resource "routeros_interface_bridge_port" "lan_interfaces" {
   bridge    = routeros_interface_bridge.lan.name
   interface = each.value
   comment   = "Interface ${each.value} belongs to the LAN bridge"
+
+  # The bond must exist before it can be added as a bridge port.
+  depends_on = [routeros_interface_bonding.sw01]
 }
 
 # INFO: for comparison, you can do the explicit format, but for the bridge assignment it doesn't make much sense
