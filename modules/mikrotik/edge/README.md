@@ -71,6 +71,7 @@ No modules.
 | [routeros_ip_firewall_filter.input_accept_tftp_pxe](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_firewall_filter) | resource |
 | [routeros_ip_firewall_filter.input_drop_invalid](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_firewall_filter) | resource |
 | [routeros_ip_firewall_filter.input_drop_not_lan](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_firewall_filter) | resource |
+| [routeros_ip_firewall_nat.dstnat_transmission](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_firewall_nat) | resource |
 | [routeros_ip_firewall_nat.masquerade](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_firewall_nat) | resource |
 | [routeros_ip_neighbor_discovery_settings.discovery](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_neighbor_discovery_settings) | resource |
 | [routeros_ip_pool.dhcp](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_pool) | resource |
