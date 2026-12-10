@@ -1,0 +1,40 @@
+# VictoriaLogs: syslog receiver and log browser for the homelab.
+#
+# Arc Container project: copy to /volume3/containers/victorialogs/compose.yaml
+# Data: /volume1/docker/victorialogs (HDD RAID1, keeps writes off the NVMe).
+# Create it first: sudo mkdir -p /volume1/docker/victorialogs
+#
+# Listens on the host network (bridge networks with published ports fail on
+# this DSM kernel):
+#   514/udp   BSD syslog (RTR-01, SW-01, SW-02, AP-01..03)
+#   1514/tcp  IETF syslog (Talos per-node converters, planned)
+#   9428/tcp  web UI at http://192.168.20.15:9428/select/vmui/ and HTTP API
+# Disable the Log Center receivers on 514/udp and 1514/tcp before starting.
+#
+# The image has no USER, so it runs as root; that is what lets it bind 514.
+services:
+  victorialogs:
+    image: victoriametrics/victoria-logs:v1.55.0
+    container_name: victorialogs
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - -storageDataPath=/vlogs
+      - -retentionPeriod=1y
+      # Hard cap: oldest days are dropped first if this is reached before 1y.
+      - -retention.maxDiskSpaceUsageBytes=50GiB
+      - -httpListenAddr=:9428
+      - -syslog.listenAddr.udp=:514
+      - -syslog.listenAddr.tcp=:1514
+      # BSD (RFC 3164) timestamps carry no timezone; every sender uses
+      # Europe/Rome. The container's own "Local" would be UTC.
+      - -syslog.timezone=Europe/Rome
+      # Adds remote_ip to every entry and fills hostname from it when a
+      # sender omits it.
+      - -syslog.useRemoteIP.udp=true
+      - -syslog.useRemoteIP.tcp=true
+    volumes:
+      - /volume1/docker/victorialogs:/vlogs
+    # Distroless image (no shell or wget), so no in-container healthcheck;
+    # probe http://192.168.20.15:9428/health from outside instead.
+    mem_limit: 1g
