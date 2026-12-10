@@ -109,6 +109,9 @@ No modules.
 | [routeros_ipv6_firewall_filter.input_drop_not_lan](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ipv6_firewall_filter) | resource |
 | [routeros_move_items.forward_chain_order](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/move_items) | resource |
 | [routeros_system_clock.clock](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_clock) | resource |
+| [routeros_system_identity.identity](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_identity) | resource |
+| [routeros_system_logging.nas](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_logging) | resource |
+| [routeros_system_logging_action.nas](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_logging_action) | resource |
 | [routeros_system_note.note](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_note) | resource |
 | [routeros_system_ntp_client.ntp](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_ntp_client) | resource |
 | [routeros_system_user.admin](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/system_user) | resource |

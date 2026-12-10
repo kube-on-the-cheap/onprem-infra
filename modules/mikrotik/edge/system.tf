@@ -1,3 +1,9 @@
+# System Identity
+# Also the hostname in remote syslog, matching SW-01's naming.
+resource "routeros_system_identity" "identity" {
+  name = "RTR-01"
+}
+
 # System Note Configuration
 resource "routeros_system_note" "note" {
   show_at_login = true
