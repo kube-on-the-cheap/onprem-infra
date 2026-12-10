@@ -1,0 +1,24 @@
+# Jellyfin with Intel QSV hardware transcoding.
+#
+# Arc Container project: copy to /volume3/containers/jellyfin/compose.yaml
+# Host network: bridge networks with published ports fail on this DSM kernel.
+# Ports 8096/tcp (HTTP) and 7359/udp (discovery); 1900/udp belongs to DSM,
+# so no DLNA.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    container_name: jellyfin
+    network_mode: host
+    user: "1027:100"     # k8s-nfs:users
+    group_add:
+      - "937"            # videodriver, owns /dev/dri/renderD128
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+    environment:
+      TZ: Europe/Rome
+      # JELLYFIN_PublishedServerUrl: http://nas.homelab.blacksd.dev:8096
+    volumes:
+      - /volume3/containers/jellyfin/config:/config
+      - /volume3/containers/jellyfin/cache:/cache
+      - /volume2/data/media:/media:ro
+    restart: unless-stopped
