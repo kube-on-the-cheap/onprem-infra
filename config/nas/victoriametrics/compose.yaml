@@ -1,0 +1,35 @@
+# VictoriaMetrics: metrics store for the homelab (Prometheus-compatible).
+#
+# Arc Container project: copy compose.yaml and scrape.yaml together into the
+# project folder (on this NAS: /volume1/docker/arc-container/victoriametrics).
+# Data: /volume1/docker/victoriametrics (HDD RAID1, keeps writes off the NVMe).
+# Create it first: sudo mkdir -p /volume1/docker/victoriametrics
+#
+# Host network (bridge networks with published ports fail on this DSM kernel):
+#   8428/tcp  HTTP API, Prometheus remote_write (/api/v1/write) and vmui at
+#             http://192.168.20.15:8428/vmui/
+#
+# The image is distroless (no shell), so no in-container healthcheck; probe
+# http://192.168.20.15:8428/health from outside.
+services:
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:v1.157.0
+    container_name: victoriametrics
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - -storageDataPath=/vmdata
+      - -retentionPeriod=1y
+      - -httpListenAddr=:8428
+      - -promscrape.config=/etc/vm/scrape.yaml
+      # Re-read scrape.yaml when it changes, no restart needed.
+      - -promscrape.configCheckInterval=1m
+      # Store VictoriaMetrics' own metrics.
+      - -selfScrapeInterval=30s
+    volumes:
+      - /volume1/docker/victoriametrics:/vmdata
+      # scrape.yaml must sit next to this file in the Arc project folder before
+      # the first start: if it is missing, Docker silently creates a directory
+      # in its place and VictoriaMetrics fails with "is a directory".
+      - ./scrape.yaml:/etc/vm/scrape.yaml:ro
+    mem_limit: 512M
