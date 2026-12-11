@@ -1,0 +1,45 @@
+# Arc Container compose project "certbot" on the NAS.
+# Project folder: /volume3/containers/certbot (copy this file there as compose.yaml).
+#
+# Issues *.homelab.blacksd.dev on first start (DNS-01 via the DigitalOcean API,
+# where the public homelab.blacksd.dev zone lives), then checks for renewal
+# every 12 hours. certbot renews 30 days before expiry. Certificates land in
+#   /volume3/containers/certbot/etc/live/homelab.blacksd.dev/
+# and dsm-deploy-cert.sh imports them into DSM.
+#
+# network_mode: host because bridge networks with published ports fail on this
+# DSM kernel (no iptables raw table); certbot only needs outbound HTTPS anyway.
+services:
+  certbot:
+    image: certbot/dns-digitalocean:v5.10.0
+    container_name: certbot
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      CERT_NAME: homelab.blacksd.dev
+      CERT_DOMAINS: "*.homelab.blacksd.dev,homelab.blacksd.dev"
+      CERT_EMAIL: marco.bulgarini+letsencrypt-nas@gmail.com
+    volumes:
+      - /volume3/containers/certbot/etc:/etc/letsencrypt
+      - /volume3/containers/certbot/lib:/var/lib/letsencrypt
+      - /volume3/containers/certbot/secrets:/secrets:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -u
+        trap 'exit 0' TERM INT
+        if [ ! -e "/etc/letsencrypt/live/$${CERT_NAME}/fullchain.pem" ]; then
+          certbot certonly --non-interactive --agree-tos \
+            --email "$${CERT_EMAIL}" \
+            --cert-name "$${CERT_NAME}" \
+            --domains "$${CERT_DOMAINS}" \
+            --key-type ecdsa \
+            --dns-digitalocean \
+            --dns-digitalocean-credentials /secrets/digitalocean.ini \
+            --dns-digitalocean-propagation-seconds 120 \
+            || { echo "initial issuance failed, retrying in 1h"; sleep 3600; exit 1; }
+        fi
+        while :; do
+          certbot renew --non-interactive || echo "renew failed, will retry"
+          sleep 43200 & wait $$!
+        done

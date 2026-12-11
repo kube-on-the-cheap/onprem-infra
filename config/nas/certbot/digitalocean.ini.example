@@ -1,0 +1,4 @@
+# Copy to /volume3/containers/certbot/secrets/digitalocean.ini (mode 0600, root).
+# Use a dedicated DigitalOcean token for the NAS, custom scopes:
+# domain:read, domain:create, domain:update, domain:delete.
+dns_digitalocean_token = REPLACE_WITH_TOKEN
