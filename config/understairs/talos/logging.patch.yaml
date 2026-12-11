@@ -1,0 +1,9 @@
+# Talos service logs (machined, kubelet, etcd, ...) to the NAS: Vector on
+# 5170 forwards them to VictoriaLogs with hostname and talos-service fields
+# (config/nas/victorialogs/vector/). Strategic merge patch for both nodes,
+# applied by the Taskfile with `talosctl apply-config --config-patch`.
+machine:
+  logging:
+    destinations:
+      - endpoint: tcp://192.168.20.15:5170/
+        format: json_lines

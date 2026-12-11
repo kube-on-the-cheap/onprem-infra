@@ -1,0 +1,64 @@
+# Talos logs -> VictoriaLogs.
+#
+# Each node sends JSON lines over TCP: service logs (machine.logging) to 5170,
+# kernel logs (KmsgLogConfig) to 5171. Records are forwarded as JSON lines to
+# VictoriaLogs, which takes the message from `msg` and the timestamp from
+# `talos-time` (the node's own clock, not the arrival time).
+sources:
+  talos_service:
+    type: socket
+    mode: tcp
+    address: 0.0.0.0:5170
+    decoding:
+      codec: json
+    framing:
+      method: newline_delimited
+
+  talos_kernel:
+    type: socket
+    mode: tcp
+    address: 0.0.0.0:5171
+    decoding:
+      codec: json
+    framing:
+      method: newline_delimited
+
+transforms:
+  # Kernel records have no talos-service; give them one so every Talos stream
+  # is keyed the same way (hostname + talos-service).
+  kernel:
+    type: remap
+    inputs: [talos_kernel]
+    source: |
+      ."talos-service" = "kernel"
+
+  talos:
+    type: remap
+    inputs: [talos_service, kernel]
+    source: |
+      ip = string(.host) ?? "unknown"
+      # remote_ip matches the field VictoriaLogs adds to syslog entries.
+      .remote_ip = ip
+      .hostname = ip
+      if ip == "192.168.20.110" { .hostname = "pi1" }
+      if ip == "192.168.20.116" { .hostname = "minipc1" }
+      # Kernel messages end with a newline.
+      if is_string(.msg) { .msg = strip_whitespace(string!(.msg)) }
+      # Vector's own metadata: peer address/port, source type, arrival time.
+      del(.host)
+      del(.port)
+      del(.source_type)
+      del(.timestamp)
+
+sinks:
+  victorialogs:
+    type: http
+    inputs: [talos]
+    uri: "http://127.0.0.1:9428/insert/jsonline?_stream_fields=hostname,talos-service&_msg_field=msg&_time_field=talos-time"
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    # The insert endpoint does not answer a plain healthcheck request.
+    healthcheck:
+      enabled: false
