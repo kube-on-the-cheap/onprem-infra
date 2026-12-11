@@ -11,6 +11,9 @@ vars:
   MINIPC1_NODE: "192.168.20.116"
   MINIPC1_CONFIG: "minipc1-worker.talos.sops.yaml"
   MINIPC1_VOLUMES: "minipc1-volumes.yaml"
+  # Remote logging, shared by both nodes (no secrets, so not encrypted).
+  LOGGING_PATCH: "logging.patch.yaml"
+  KMSG_LOG: "kmsg-log.yaml"
 
 tasks:
   default:
@@ -24,10 +27,11 @@ tasks:
       MODE: "{{.MODE | default \"dry-run\"}}"
     cmds:
       - |
-        sops -d {{.CONFIG_DIR}}/{{.PI1_CONFIG}} | \
+        { sops -d {{.CONFIG_DIR}}/{{.PI1_CONFIG}}; cat {{.CONFIG_DIR}}/{{.KMSG_LOG}}; } | \
           talosctl apply-config \
+            --config-patch @{{.CONFIG_DIR}}/{{.LOGGING_PATCH}} \
             --nodes {{.PI1_NODE}} \
-            --mode {{.MODE}} \
+            {{if eq .MODE "dry-run"}}--dry-run{{else}}--mode {{.MODE}}{{end}} \
             --file /dev/stdin
 
   pi1:apply-reboot:
@@ -55,8 +59,9 @@ tasks:
     desc: Show config diff for pi1 node
     cmds:
       - |
-        sops -d {{.CONFIG_DIR}}/{{.PI1_CONFIG}} | \
+        { sops -d {{.CONFIG_DIR}}/{{.PI1_CONFIG}}; cat {{.CONFIG_DIR}}/{{.KMSG_LOG}}; } | \
           talosctl apply-config \
+            --config-patch @{{.CONFIG_DIR}}/{{.LOGGING_PATCH}} \
             --nodes {{.PI1_NODE}} \
             --mode try \
             --dry-run \
@@ -105,18 +110,20 @@ tasks:
       MODE: "{{.MODE | default \"dry-run\"}}"
     cmds:
       - |
-        { sops -d {{.CONFIG_DIR}}/{{.MINIPC1_CONFIG}}; cat {{.CONFIG_DIR}}/{{.MINIPC1_VOLUMES}}; } | \
+        { sops -d {{.CONFIG_DIR}}/{{.MINIPC1_CONFIG}}; cat {{.CONFIG_DIR}}/{{.MINIPC1_VOLUMES}} {{.CONFIG_DIR}}/{{.KMSG_LOG}}; } | \
           talosctl apply-config \
+            --config-patch @{{.CONFIG_DIR}}/{{.LOGGING_PATCH}} \
             --nodes {{.MINIPC1_NODE}} \
-            --mode {{.MODE}} \
+            {{if eq .MODE "dry-run"}}--dry-run{{else}}--mode {{.MODE}}{{end}} \
             --file /dev/stdin
 
   minipc1:apply-insecure:
     desc: Apply config to minipc1 in maintenance mode (insecure)
     cmds:
       - |
-        { sops -d {{.CONFIG_DIR}}/{{.MINIPC1_CONFIG}}; cat {{.CONFIG_DIR}}/{{.MINIPC1_VOLUMES}}; } | \
+        { sops -d {{.CONFIG_DIR}}/{{.MINIPC1_CONFIG}}; cat {{.CONFIG_DIR}}/{{.MINIPC1_VOLUMES}} {{.CONFIG_DIR}}/{{.KMSG_LOG}}; } | \
           talosctl apply-config \
+            --config-patch @{{.CONFIG_DIR}}/{{.LOGGING_PATCH}} \
             --insecure \
             --nodes {{.MINIPC1_NODE}} \
             --file /dev/stdin
@@ -146,8 +153,9 @@ tasks:
     desc: Show config diff for minipc1 node
     cmds:
       - |
-        { sops -d {{.CONFIG_DIR}}/{{.MINIPC1_CONFIG}}; cat {{.CONFIG_DIR}}/{{.MINIPC1_VOLUMES}}; } | \
+        { sops -d {{.CONFIG_DIR}}/{{.MINIPC1_CONFIG}}; cat {{.CONFIG_DIR}}/{{.MINIPC1_VOLUMES}} {{.CONFIG_DIR}}/{{.KMSG_LOG}}; } | \
           talosctl apply-config \
+            --config-patch @{{.CONFIG_DIR}}/{{.LOGGING_PATCH}} \
             --nodes {{.MINIPC1_NODE}} \
             --mode try \
             --dry-run \

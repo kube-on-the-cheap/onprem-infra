@@ -1,0 +1,8 @@
+---
+# Kernel log (kmsg) of both nodes to the NAS as JSON lines: Vector on 5171
+# forwards them to VictoriaLogs with talos-service=kernel. Appended to each
+# node's config by the Taskfile.
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: nas-victorialogs
+url: tcp://192.168.20.15:5171

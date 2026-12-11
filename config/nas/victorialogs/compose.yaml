@@ -1,14 +1,18 @@
 # VictoriaLogs: syslog receiver and log browser for the homelab.
 #
-# Arc Container project: copy to /volume3/containers/victorialogs/compose.yaml
+# Arc Container project: copy compose.yaml and the vector/ directory
+# together into the project folder (check it with docker inspect, see the NAS
+# notes; Arc does not always use /volume3/containers).
 # Data: /volume1/docker/victorialogs (HDD RAID1, keeps writes off the NVMe).
 # Create it first: sudo mkdir -p /volume1/docker/victorialogs
 #
 # Listens on the host network (bridge networks with published ports fail on
 # this DSM kernel):
 #   514/udp   BSD syslog (RTR-01, SW-01, SW-02, AP-01..03)
-#   1514/tcp  IETF syslog (Talos per-node converters, planned)
+#   1514/tcp  IETF syslog
 #   9428/tcp  web UI at http://192.168.20.15:9428/select/vmui/ and HTTP API
+#   5170/tcp  Talos service logs (json_lines), via vector
+#   5171/tcp  Talos kernel logs (KmsgLogConfig json_lines), via vector
 # Disable the Log Center receivers on 514/udp and 1514/tcp before starting.
 #
 # The image has no USER, so it runs as root; that is what lets it bind 514.
@@ -38,3 +42,20 @@ services:
     # Distroless image (no shell or wget), so no in-container healthcheck;
     # probe http://192.168.20.15:9428/health from outside instead.
     mem_limit: 1g
+
+  # Talos sends JSON lines over raw TCP, which VictoriaLogs only accepts over
+  # HTTP (/insert/jsonline). Vector bridges the two and maps node IPs to
+  # hostnames (vector/vector.yaml).
+  vector:
+    image: timberio/vector:0.62.0-distroless-libc
+    container_name: vector
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - victorialogs
+    volumes:
+      # A directory mount: if it is missing, Vector fails on the missing
+      # config instead of Docker turning a file path into a directory.
+      # /etc/vector/vector.yaml is the image's default config path.
+      - ./vector:/etc/vector:ro
+    mem_limit: 128m
