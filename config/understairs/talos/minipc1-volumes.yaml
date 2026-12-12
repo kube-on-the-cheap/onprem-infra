@@ -9,3 +9,23 @@ provisioning:
   maxSize: 750GiB
 filesystem:
   type: ext4
+---
+# Raw (unformatted) partition for OpenEBS LVM LocalPV. Talos creates it in the
+# largest free gap of the NVMe (the space left after dropping the old macOS
+# and Fedora partitions, about 723 GiB) and labels it r-openebs-lvm. No
+# maxSize: it takes the whole gap; minSize makes provisioning fail loudly if
+# that space is not free.
+#
+# Talos cannot declare LVM objects; it only activates existing volume groups
+# at boot. The LVM physical volume and volume group were created once by hand
+# from the lvm-localpv node plugin:
+#   pvcreate /dev/disk/by-partlabel/r-openebs-lvm
+#   vgcreate vg-openebs /dev/disk/by-partlabel/r-openebs-lvm
+# Logical volumes are created per PVC by the CSI driver.
+apiVersion: v1alpha1
+kind: RawVolumeConfig
+name: openebs-lvm
+provisioning:
+  diskSelector:
+    match: disk.serial == "S649NL1TA18999Y"
+  minSize: 500GiB
