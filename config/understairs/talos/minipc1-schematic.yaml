@@ -1,0 +1,3 @@
+customization:
+  extraKernelArgs:
+    - usb-storage.delay_use=0

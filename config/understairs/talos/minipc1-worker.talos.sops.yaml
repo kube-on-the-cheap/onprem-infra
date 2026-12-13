@@ -23,7 +23,7 @@ machine:
     hostname: minipc1
   install:
     disk: /dev/sda
-    image: ghcr.io/siderolabs/installer:v1.13.0
+    image: factory.talos.dev/metal-installer/95885fc6a7786b715813e6678d9f2e929e2831135588f09fa88867dc5815e692:v1.13.0
     wipe: false
   registries: {}
   features:
