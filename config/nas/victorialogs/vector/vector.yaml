@@ -44,6 +44,110 @@ transforms:
       if ip == "192.168.20.116" { .hostname = "minipc1" }
       # Kernel messages end with a newline.
       if is_string(.msg) { .msg = strip_whitespace(string!(.msg)) }
+      # syslogd records carry their text in `content`, not `msg`.
+      if !exists(.msg) && is_string(.content) { .msg = del(.content) }
+
+      # Talos ships some services' text log lines verbatim in `msg`: strip
+      # the prefixes their loggers add and lift what they encode into
+      # fields. The time in those prefixes repeats talos-time.
+      svc = string(."talos-service") ?? ""
+      levels = {
+        "DEBUG": "debug", "INFO": "info", "WARN": "warn", "WARNING": "warn",
+        "ERROR": "error", "DPANIC": "error", "PANIC": "error", "FATAL": "error",
+        "emerg": "error", "alert": "error", "crit": "error", "err": "error",
+        "warning": "warn", "notice": "info", "info": "info", "debug": "debug"
+      }
+      if is_string(.msg) {
+        msg = string!(.msg)
+
+        # Go log package (machined, apid, trustd, dashboard, etcd's grpclog):
+        # "2026/12/12 12:43:18.448638 log.go:98: ..." or
+        # "2026/12/12 12:43:18.448638 machined/authz/authorizer ...".
+        p, err = parse_regex(msg, r'^\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)? (?s)(?P<rest>.*)$')
+        if err == null {
+          msg = string!(p.rest)
+          c, err = parse_regex(msg, r'^(?P<caller>[\w.-]+\.go:\d+): (?s)(?P<rest>.*)$')
+          if err == null {
+            .caller = c.caller
+            msg = string!(c.rest)
+          } else {
+            l, err = parse_regex(msg, r'^(?P<logger>[\w-]+(?:/[\w-]+)*) (?s)(?P<rest>.*)$')
+            logger = string(l.logger) ?? ""
+            if err == null && svc != "" && (logger == svc || starts_with(logger, svc + "/")) {
+              .logger = logger
+              msg = string!(l.rest)
+            }
+          }
+          g, err = parse_regex(msg, r'^(?P<sev>INFO|WARNING|ERROR|FATAL): (?s)(?P<rest>.*)$')
+          if err == null {
+            ."talos-level" = get(levels, [g.sev]) ?? ."talos-level"
+            msg = string!(g.rest)
+          }
+        }
+
+        # gRPC access log (machined, apid, trustd):
+        # "OK [/machine.MachineService/Version] 11.7ms unary Success (k=v;k=v)".
+        r, err = parse_regex(msg, r'^(?P<code>[A-Z][A-Za-z]+) \[(?P<method>/[^\]]+)\] (?P<duration>\S+) (?P<kind>unary|stream) (?s)(?P<result>.*) \((?P<md>[^()]*)\)$')
+        if err == null {
+          .grpc.code = r.code
+          .grpc.method = r.method
+          .grpc.duration = r.duration
+          .grpc.kind = r.kind
+          if r.code != "OK" { .grpc.error = r.result }
+          md, err = parse_key_value(string!(r.md), "=", ";")
+          if err == null {
+            .grpc.metadata = md
+            # The metadata now lives in fields; keep the message short.
+            msg = replace(msg, r' \([^()]*\)$', "")
+          }
+        }
+
+        # zap console encoder (dns-resolve-cache, controller-runtime,
+        # early-startup, some machined): "<RFC 3339> \e[35mDEBUG\e[0m ...".
+        # Its level is the real one; talos-level says info for all of them.
+        z, err = parse_regex(msg, r'^\d{4}-\d{2}-\d{2}T\S+ (?:\x1b\[\d+m)?(?P<level>DEBUG|INFO|WARN|ERROR|DPANIC|PANIC|FATAL)(?:\x1b\[0m)? (?s)(?P<rest>.*)$')
+        if err == null {
+          ."talos-level" = get(levels, [z.level]) ?? ."talos-level"
+          msg = string!(z.rest)
+        }
+
+        # Kernel log in console form: "kern:    info: [<node clock>]: ...".
+        # The bracketed time comes from a node clock that can be off; drop it.
+        k, err = parse_regex(msg, r'^(?P<facility>[a-z0-9]+): +(?P<priority>[a-z]+): \[[^\]]*\]: (?s)(?P<rest>.*)$')
+        if err == null && svc == "kernel" {
+          if !exists(.facility) { .facility = k.facility }
+          if !exists(.priority) { .priority = k.priority }
+          ."talos-level" = get(levels, [k.priority]) ?? ."talos-level"
+          msg = string!(k.rest)
+        }
+
+        # Talos's own lines in kmsg end with their zap fields as JSON:
+        # "[talos] volume unmount {"component": ..., "volume": ...}".
+        j, err = parse_regex(msg, r'^(?P<text>\[talos\] .*?) (?P<json>\{".*\})$')
+        if err == null {
+          fields, err = parse_json(string!(j.json))
+          if err == null && is_object(fields) {
+            # Fields already on the record win.
+            . = merge(object!(fields), .)
+            msg = string!(j.text)
+          }
+        }
+
+        # Linux audit records: "type=SYSCALL msg=audit(<epoch>:<serial>): k=v ...".
+        a, err = parse_regex(msg, r'^type=(?P<type>\S+) msg=audit\([\d.]+:(?P<serial>\d+)\):\s*(?s)(?P<rest>.*)$')
+        if err == null && svc == "auditd" {
+          kv = parse_key_value(string!(a.rest), "=", " ") ?? {}
+          # PROCTITLE is the hex-encoded argv, NUL-separated.
+          title = string(kv.proctitle) ?? ""
+          if match(title, r'^(?:[0-9A-F]{2})+$') {
+            kv.proctitle = replace(decode_base16(title) ?? title, "\u{0}", " ")
+          }
+          .audit = merge(kv, {"type": a.type, "serial": a.serial})
+        }
+
+        .msg = msg
+      }
+
       # Vector's own metadata: peer address/port, source type, arrival time.
       del(.host)
       del(.port)
