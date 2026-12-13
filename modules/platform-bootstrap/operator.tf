@@ -13,6 +13,17 @@ resource "helm_release" "flux_operator" {
   wait             = true
   version          = var.flux_operator_version
 
+  # Cluster-level controllers run on the control plane, leaving workers for
+  # user-facing workloads. The control-plane node carries the NoSchedule taint.
+  values = [yamlencode({
+    nodeSelector = { "node-role.kubernetes.io/control-plane" = "" }
+    tolerations = [{
+      key      = "node-role.kubernetes.io/control-plane"
+      operator = "Exists"
+      effect   = "NoSchedule"
+    }]
+  })]
+
   depends_on = [
     helm_release.cilium
   ]

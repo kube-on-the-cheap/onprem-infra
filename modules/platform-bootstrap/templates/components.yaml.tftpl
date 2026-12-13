@@ -22,3 +22,17 @@ instance:
           - op: add
             path: /spec/template/spec/containers/0/args/-
             value: --sops-age-secret=encryption-key
+      # Run every Flux controller on the control plane, next to the operator.
+      - target:
+          kind: Deployment
+        patch: |
+          # Adds a key to the existing kubernetes.io/os nodeSelector.
+          - op: add
+            path: /spec/template/spec/nodeSelector/node-role.kubernetes.io~1control-plane
+            value: ""
+          - op: add
+            path: /spec/template/spec/tolerations
+            value:
+              - key: node-role.kubernetes.io/control-plane
+                operator: Exists
+                effect: NoSchedule
