@@ -4,6 +4,10 @@
 # kernel logs (KmsgLogConfig) to 5171. Records are forwarded as JSON lines to
 # VictoriaLogs, which takes the message from `msg` and the timestamp from
 # `talos-time` (the node's own clock, not the arrival time).
+#
+# The sources put the peer address in peer_host/peer_port, not Vector's
+# default host/port: Vector does not overwrite a field the record already
+# has, and some records carry their own `host` (containerd's registry host).
 sources:
   talos_service:
     type: socket
@@ -13,6 +17,8 @@ sources:
       codec: json
     framing:
       method: newline_delimited
+    host_key: peer_host
+    port_key: peer_port
 
   talos_kernel:
     type: socket
@@ -22,6 +28,8 @@ sources:
       codec: json
     framing:
       method: newline_delimited
+    host_key: peer_host
+    port_key: peer_port
 
 transforms:
   # Kernel records have no talos-service; give them one so every Talos stream
@@ -36,7 +44,7 @@ transforms:
     type: remap
     inputs: [talos_service, kernel]
     source: |
-      ip = string(.host) ?? "unknown"
+      ip = string(.peer_host) ?? "unknown"
       # remote_ip matches the field VictoriaLogs adds to syslog entries.
       .remote_ip = ip
       .hostname = ip
@@ -149,8 +157,8 @@ transforms:
       }
 
       # Vector's own metadata: peer address/port, source type, arrival time.
-      del(.host)
-      del(.port)
+      del(.peer_host)
+      del(.peer_port)
       del(.source_type)
       del(.timestamp)
 
