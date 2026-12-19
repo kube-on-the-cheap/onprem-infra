@@ -42,7 +42,8 @@ No modules.
 | [routeros_ip_address.lan](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_address) | resource |
 | [routeros_ip_dhcp_server.dhcp_server](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_dhcp_server) | resource |
 | [routeros_ip_dhcp_server_lease.hass](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_dhcp_server_lease) | resource |
-| [routeros_ip_dhcp_server_lease.minipc](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_dhcp_server_lease) | resource |
+| [routeros_ip_dhcp_server_lease.hp_printer](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_dhcp_server_lease) | resource |
+| [routeros_ip_dhcp_server_lease.minipc1](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_dhcp_server_lease) | resource |
 | [routeros_ip_dhcp_server_lease.nas](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_dhcp_server_lease) | resource |
 | [routeros_ip_dhcp_server_lease.nasser](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_dhcp_server_lease) | resource |
 | [routeros_ip_dhcp_server_lease.pi4](https://registry.terraform.io/providers/terraform-routeros/routeros/1.99.1/docs/resources/ip_dhcp_server_lease) | resource |

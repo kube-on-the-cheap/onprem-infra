@@ -57,6 +57,12 @@ locals {
       description = "Lease `nasser` (comment NASser). Host offline; purpose unknown"
       tags        = [local.tag.dhcp_static_lease, local.tag.unverified]
     }
+    hp_printer = {
+      ip          = "192.168.20.99/24"
+      mac         = "84:2A:FD:42:AF:F7"
+      description = "HP printer (DHCP host name HP42AFF7), last seen 2026-12-19. Lease `hp_printer`"
+      tags        = [local.tag.dhcp_static_lease]
+    }
     pi1 = {
       ip          = "192.168.20.110/24"
       mac         = "D8:3A:DD:B3:86:1C"
@@ -70,19 +76,11 @@ locals {
       description = "Lease `simpleton`. Host offline; locally administered MAC (possibly randomized)"
       tags        = [local.tag.dhcp_static_lease, local.tag.unverified]
     }
-    minipc_lease = {
-      ip          = "192.168.20.112/24"
-      mac         = "48:21:0B:37:9E:00"
-      status      = "reserved"
-      description = "Lease `minipc`. Host offline. Not minipc1, which runs on .116 with a different MAC"
-      tags        = [local.tag.dhcp_static_lease, local.tag.unverified]
-    }
     minipc1 = {
       ip          = "192.168.20.116/24"
       mac         = "60:BE:B4:1E:19:D8"
-      status      = "dhcp"
-      description = "minipc1, Kubernetes worker (Topton N150 barebone, Talos), enp1s0 on SW-01 lan18. Dynamic lease from the pool"
-      tags        = [local.tag.kubernetes]
+      description = "minipc1, Kubernetes worker (Topton N150 barebone, Talos), enp1s0 on SW-01 lan18. Lease `minipc1`"
+      tags        = [local.tag.dhcp_static_lease, local.tag.kubernetes]
     }
     rainbowparty = {
       ip          = "192.168.20.125/24"

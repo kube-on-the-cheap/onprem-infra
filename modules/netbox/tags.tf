@@ -9,7 +9,7 @@ resource "netbox_tag" "dhcp_static_lease" {
   name        = "dhcp-static-lease"
   slug        = "dhcp-static-lease"
   color_hex   = "2196f3"
-  description = "Static DHCP lease on RTR-01 (modules/mikrotik/edge/dhcp.leases.tf)"
+  description = "Static DHCP lease on RTR-01 (Terraform: modules/mikrotik/edge/dhcp.leases.tf, unless noted)"
 }
 
 resource "netbox_tag" "kubernetes" {
