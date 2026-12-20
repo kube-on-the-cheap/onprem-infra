@@ -8,8 +8,8 @@
 #   RU4    SW-01
 #   RU5-7  empty
 #   RU8-9  SHELF-01, carrying NAS and minipc1 (in the rack, no position)
-# Rear: PDU-01 (8-outlet strip) at RU9. UPS-01 is a tower on the floor next to
-# the rack.
+# Rear: PDU-01 (8-outlet strip) at RU9. INJ-01 sits in the rack without a
+# position. UPS-01 is a tower on the floor next to the rack.
 resource "netbox_rack" "understairs" {
   name        = "understairs"
   site_id     = netbox_site.this.id

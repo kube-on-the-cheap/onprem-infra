@@ -207,8 +207,9 @@ locals {
     }
     inj_01 = {
       name        = "INJ-01", type = "poe_48v", role = "poe_injector"
-      description = "Powers the Eolo CPE. Model from memory, not checked"
+      description = "Powers the Eolo CPE. In the rack, no position. Model from memory, not checked"
       tags        = [local.tag.unverified]
+      rack        = true
       interfaces  = {}
       front_ports = { LAN = { rear = "PoE" } }
       rear_ports  = { PoE = {} }
