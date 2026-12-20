@@ -77,3 +77,14 @@ resource "netbox_ip_range" "dhcp_pool" {
   role_id       = netbox_ipam_role.this["lan"].id
   description   = "RTR-01 DHCP pool `dhcp` (server `defconf`, lease 6h)"
 }
+
+# Ends at .254: .255 is the LAN broadcast address (platform PR #71 took it out
+# of the pool).
+resource "netbox_ip_range" "lb_pool" {
+  start_address = "192.168.20.240/24"
+  end_address   = "192.168.20.254/24"
+  status        = "active"
+  role_id       = netbox_ipam_role.this["load_balancer"].id
+  description   = "Cilium LB IPAM pool homelab-pool, L2 announcements (policy default-policy)"
+  tags          = [local.tag.kubernetes]
+}
