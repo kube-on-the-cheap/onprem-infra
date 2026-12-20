@@ -1,15 +1,38 @@
-resource "netbox_site" "understairs" {
-  name        = "understairs"
-  slug        = "understairs"
+resource "netbox_site" "this" {
+  name             = var.site.name
+  slug             = local.site_slug
+  status           = "active"
+  timezone         = "Europe/Rome"
+  description      = var.site.description
+  physical_address = var.site.physical_address
+  latitude         = var.site.latitude
+  longitude        = var.site.longitude
+}
+
+moved {
+  from = netbox_site.understairs
+  to   = netbox_site.this
+}
+
+resource "netbox_location" "this" {
+  for_each    = var.locations
+  name        = each.value.name
+  slug        = replace(each.key, "_", "-")
+  site_id     = netbox_site.this.id
   status      = "active"
-  timezone    = "Europe/Rome"
-  description = "Homelab: rack under the stairs and the downstairs network"
+  description = each.value.description
 }
 
 locals {
+  site_slug = trim(replace(lower(var.site.name), "/[^a-z0-9]+/", "-"), "-")
+
   manufacturers = {
+    "52pi"       = "52Pi"
+    alvarion     = "Alvarion"
+    eolo         = "Eolo"
     apc          = "APC"
     cisco_meraki = "Cisco Meraki"
+    generic      = "Generic"
     hpe          = "Hewlett Packard Enterprise"
     mikrotik     = "MikroTik"
     raspberrypi  = "Raspberry Pi"
@@ -26,6 +49,11 @@ locals {
     k8s_worker        = { name = "Kubernetes worker", color = "5c8df6" }
     home_automation   = { name = "Home automation", color = "4caf50" }
     ups               = { name = "UPS", color = "9e9e9e" }
+    patch_panel       = { name = "Patch panel", color = "607d8b" }
+    rack_accessory    = { name = "Rack accessory", color = "bdbdbd" }
+    pdu               = { name = "PDU", color = "ffc107" }
+    poe_injector      = { name = "PoE injector", color = "ff9800" }
+    wan_cpe           = { name = "WAN CPE", color = "9c27b0" }
   }
 
   platforms = {

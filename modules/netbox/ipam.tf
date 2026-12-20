@@ -65,7 +65,7 @@ resource "netbox_prefix" "this" {
   status      = try(each.value.status, "active")
   is_pool     = try(each.value.is_pool, false)
   role_id     = netbox_ipam_role.this[each.value.role].id
-  site_id     = netbox_site.understairs.id
+  site_id     = netbox_site.this.id
   description = each.value.description
   tags        = try(each.value.tags, [])
 }

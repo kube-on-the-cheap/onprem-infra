@@ -17,3 +17,7 @@ include "general" {
 locals {
   netbox_credentials = yamldecode(sops_decrypt_file("./netbox_credentials.sops.yaml"))
 }
+
+# Site name, address, locations and the descriptions that name rooms or people
+# (variables.tf of the module). Edit with `sops edit site.sops.yaml`.
+inputs = yamldecode(sops_decrypt_file("./site.sops.yaml"))
