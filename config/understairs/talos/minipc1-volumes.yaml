@@ -1,15 +1,4 @@
 ---
-apiVersion: v1alpha1
-kind: UserVolumeConfig
-name: openebs-rawfiles
-provisioning:
-  diskSelector:
-    match: disk.transport == "nvme"
-  minSize: 1GiB
-  maxSize: 750GiB
-filesystem:
-  type: ext4
----
 # Raw (unformatted) partition for OpenEBS LVM LocalPV. Talos creates it in the
 # largest free gap of the NVMe (the space left after dropping the old macOS
 # and Fedora partitions, about 723 GiB) and labels it r-openebs-lvm. No

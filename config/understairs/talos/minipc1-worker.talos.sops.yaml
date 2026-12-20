@@ -11,14 +11,6 @@ machine:
     image: ghcr.io/siderolabs/kubelet:v1.34.6
     defaultRuntimeSeccompProfileEnabled: true
     disableManifestsDirectory: true
-    extraMounts:
-      - destination: /var/mnt/openebs-rawfiles
-        type: bind
-        source: /var/mnt/openebs-rawfiles
-        options:
-          - bind
-          - rshared
-          - rw
   network:
     hostname: minipc1
   install:
