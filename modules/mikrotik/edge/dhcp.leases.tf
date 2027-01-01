@@ -21,11 +21,16 @@ resource "routeros_ip_dhcp_server_lease" "nas" {
 
 # ---
 
-resource "routeros_ip_dhcp_server_lease" "minipc" {
-  address     = "192.168.20.112"
-  mac_address = "48:21:0B:37:9E:00"
+# minipc1 (Topton N150). Its static lease was made by hand (*42E, comment
+# `worker1`) and adopted on 2026-12-20. Keep .116: the Talos Taskfile, the NAS
+# Vector config and NetBox refer to it. The stale `minipc` lease
+# (192.168.20.112, 48:21:0B:37:9E:00, unseen for 45 weeks) was deleted the
+# same day.
+resource "routeros_ip_dhcp_server_lease" "minipc1" {
+  address     = "192.168.20.116"
+  mac_address = "60:BE:B4:1E:19:D8" # enp1s0
   server      = routeros_ip_dhcp_server.dhcp_server.name
-  comment     = "minipc"
+  comment     = "minipc1"
 }
 
 resource "routeros_ip_dhcp_server_lease" "pi4" {
@@ -51,4 +56,14 @@ resource "routeros_ip_dhcp_server_lease" "rainbowparty" {
   # client_id   = "1:3c:7c:3f:1d:81:66"
   server  = routeros_ip_dhcp_server.dhcp_server.name
   comment = "RainbowParty"
+}
+
+# ---
+
+# Made by hand on the router (*485) and adopted on 2026-12-20.
+resource "routeros_ip_dhcp_server_lease" "hp_printer" {
+  address     = "192.168.20.99"
+  mac_address = "84:2A:FD:42:AF:F7"
+  server      = routeros_ip_dhcp_server.dhcp_server.name
+  comment     = "HP Printer"
 }
