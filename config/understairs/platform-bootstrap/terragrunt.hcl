@@ -11,9 +11,9 @@ locals {
 }
 
 inputs = {
-  flux_version          = "2.8.x"
-  flux_operator_version = "0.47.0"
-  cilium_version        = "1.18.5"
+  flux_version          = "2.10.x"
+  flux_operator_version = "0.66.0"
+  cilium_version        = "1.20.6"
   cluster_name          = "understairs"
   sync = {
     repo = "https://github.com/kube-on-the-cheap/platform"
